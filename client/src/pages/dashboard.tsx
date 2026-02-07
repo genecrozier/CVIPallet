@@ -31,7 +31,7 @@ export default function Dashboard() {
   const flushTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch device configs
-  const { data: configs = [] } = useQuery<DeviceConfig[]>({
+  const { data: configs = [], isLoading: configsLoading } = useQuery<DeviceConfig[]>({
     queryKey: ["/api/configs"],
     staleTime: 5000,
   });
@@ -101,6 +101,7 @@ export default function Dashboard() {
   const hasCreatedDefault = useRef(false);
 
   useEffect(() => {
+    if (configsLoading) return;
     if (configs.length === 0 && !createConfigMutation.isPending && !hasCreatedDefault.current) {
       hasCreatedDefault.current = true;
       createConfigMutation.mutate({ name: "Default Drive", nodeId: 1, baudRate: 1000 });
